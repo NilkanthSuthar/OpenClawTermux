@@ -1,14 +1,21 @@
-# Images (screenshots from development)
-*.png
-
 # Config with secrets
 openclaw_config.json
+.openclaw_adb_config
 
 # Node
 node_modules/
 
 # OS
 .DS_Store
+Thumbs.db
 
 # Logs
 *.log
+
+# Backups
+*.backup
+*.backup.*
+
+# Temp files
+*.tmp
+*.temp

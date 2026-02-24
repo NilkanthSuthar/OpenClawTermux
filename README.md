@@ -1,182 +1,169 @@
-# 🤖 CloudBot-Termux
+# OpenClawTermux
 
-**Turn your Android phone into an AI-powered assistant — controlled entirely through Telegram.**
+AI-powered phone automation via Telegram using OpenClaw + Termux + ADB Wireless Debugging.
 
-> Your phone opens apps, searches YouTube, sends messages, toggles WiFi, and more — all by itself. No computer needed.
+Control your Android phone remotely - open apps, search YouTube, control media, toggle settings, and more.
 
----
+## Features
 
-## 📺 Demo
+| Category | Capabilities |
+|----------|-------------|
+| **Apps** | Open, close, list apps, recent apps, split-screen |
+| **Deep Links** | YouTube, Google, Maps, Spotify, WhatsApp, Telegram, Instagram, Twitter, Email |
+| **Media** | Volume control, play/pause, next/prev track |
+| **System** | WiFi, Bluetooth, Airplane mode, Brightness, DND, Rotation, Flashlight |
+| **Screen** | Screenshot, tap, swipe, type, screen on/off/lock |
+| **Info** | Battery, storage, memory, IP address, WiFi info |
+| **Notifications** | Open/dismiss notifications, quick settings |
+| **Visual AI** | Complex UI automation via Gemini Vision |
 
-Send a Telegram message → AI executes it on your phone:
+## Requirements
 
-| You say... | Phone does... |
-|---|---|
-| "Search YouTube for lofi music" | Opens YouTube with search results |
-| "Turn on WiFi" | WiFi toggles on |
-| "What's my battery level?" | Reports exact battery % |
-| "Open google.com" | Chrome opens with Google |
-| "Call 1234567890" | Starts dialing |
-
----
-
-## 📊 Works on ALL Phones
-
-| Feature | 🔓 Rooted | 🛡️ Shizuku | 📱 No Root |
-|---------|:-:|:-:|:-:|
-| Open apps | ✅ | ✅ | ✅ |
-| YouTube search | ✅ | ✅ | ✅ |
-| Open URLs | ✅ | ✅ | ✅ |
-| Calls / SMS | ✅ | ✅ | ✅ |
-| Battery check | ✅ | ✅ | ✅ |
-| WhatsApp messages | ✅ | ✅ | ✅ |
-| WiFi / Bluetooth | ✅ | ✅ | ❌ |
-| 🤖 Vision Agent | ✅ | ✅ | ❌ |
-
----
-
-## ⚡ Quick Install (One Command)
-
-Open **Termux** (install from [F-Droid](https://f-droid.org/en/packages/com.termux/), NOT Play Store) and run:
-
-```bash
-curl -sL https://raw.githubusercontent.com/orailnoor/orailnoor-CloudBot-Termux/main/install.sh | bash
-```
-
-Then follow the on-screen prompts to enter your:
-1. **Telegram Bot Token** (from [@BotFather](https://t.me/BotFather))
-2. **Telegram Chat ID** (from [@userinfobot](https://t.me/userinfobot))
-3. **Gemini API Key** (free from [Google AI Studio](https://aistudio.google.com/apikey))
-
----
-
-## 📖 Manual Setup
-
-If you prefer step-by-step, see **[FULL_SETUP_GUIDE.md](FULL_SETUP_GUIDE.md)**.
-
-### Prerequisites
-- Android phone (Android 10+)
+- Android phone (tested on Samsung S21 Ultra)
 - [Termux](https://f-droid.org/en/packages/com.termux/) from F-Droid
+- Wireless Debugging enabled (Developer Options)
 - [Telegram Bot Token](https://t.me/BotFather)
-- [Gemini API Key](https://aistudio.google.com/apikey) (free tier available)
+- [Gemini API Key](https://aistudio.google.com/apikey)
 
-### Steps
+## Quick Install
 
-**1. Update & install base packages:**
 ```bash
+# 1. Update Termux
 yes | pkg update && yes | pkg upgrade
-pkg install -y nodejs git curl cmake make clang binutils
-```
+pkg install -y nodejs git curl android-tools
 
-**2. Fix network interface (required):**
-```bash
+# 2. Fix network interface (required for OpenClaw)
 cat > /data/data/com.termux/files/usr/bin/ifconfig << 'EOF'
 #!/data/data/com.termux/files/usr/bin/sh
 echo "lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536"
 echo "        inet 127.0.0.1  netmask 255.0.0.0"
-echo "        loop  txqueuelen 1000  (Local Loopback)"
 EOF
 chmod +x /data/data/com.termux/files/usr/bin/ifconfig
-```
 
-**3. Install OpenClaw:**
-```bash
+# 3. Install OpenClaw
 npm install -g openclaw@2026.2.19
 openclaw onboard
-```
 
-**4. Set your Gemini API key:**
-```bash
+# 4. Set Gemini API key
 openclaw auth add google --key "YOUR_GEMINI_API_KEY"
+
+# 5. Clone this repo
+git clone https://github.com/NilkanthSuthar/OpenClawTermux.git
+cd OpenClawTermux
+
+# 6. Deploy scripts
+cp phone_control.sh ~/phone_control.sh
+cp phone_agent.sh ~/phone_agent.sh
+cp start_bot.sh ~/start_bot.sh
+cp AGENTS.md ~/.openclaw/workspace/AGENTS.md
+chmod +x ~/phone_control.sh ~/phone_agent.sh ~/start_bot.sh
+
+# 7. Connect ADB (one-time)
+# Go to Settings > Developer Options > Wireless Debugging
+# Note the port number, then:
+adb connect localhost:PORT
+
+# 8. Start the bot
+bash ~/start_bot.sh
 ```
 
-**5. Download scripts:**
+## Usage
+
+Send messages to your Telegram bot:
+
+| You say | Phone does |
+|---------|------------|
+| "Open YouTube" | Opens YouTube app |
+| "Search YouTube for lofi music" | Opens YouTube with search |
+| "Turn on WiFi" | Enables WiFi |
+| "What's my battery level?" | Reports battery % |
+| "Navigate to nearest coffee shop" | Opens Maps navigation |
+| "Play music" | Plays/resumes media |
+| "Volume up" | Increases volume |
+| "Open Settings and enable Dark Mode" | Visual AI navigates UI |
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `phone_control.sh` | 55+ commands for phone control |
+| `phone_agent.sh` | Visual AI agent (screenshot → Gemini → actions) |
+| `start_bot.sh` | Startup script with ADB auto-connect |
+| `connect.sh` | ADB pairing helper |
+| `install.sh` | One-command installer |
+| `AGENTS.md` | AI instructions (copy to OpenClaw workspace) |
+
+## Commands Reference
+
+### Apps
 ```bash
-curl -sL https://raw.githubusercontent.com/orailnoor/orailnoor-CloudBot-Termux/main/phone_control.sh > ~/phone_control.sh && chmod +x ~/phone_control.sh
-curl -sL https://raw.githubusercontent.com/orailnoor/orailnoor-CloudBot-Termux/main/phone_agent.sh > ~/phone_agent.sh && chmod +x ~/phone_agent.sh
-curl -sL https://raw.githubusercontent.com/orailnoor/orailnoor-CloudBot-Termux/main/AGENTS.md > ~/.openclaw/workspace/AGENTS.md
+bash ~/phone_control.sh open-app com.google.android.youtube
+bash ~/phone_control.sh kill-app com.whatsapp
+bash ~/phone_control.sh list-apps
+bash ~/phone_control.sh recents
 ```
 
-**6. Start the bot:**
+### Deep Links
 ```bash
-openclaw gateway --verbose
+bash ~/phone_control.sh youtube-search "lofi music"
+bash ~/phone_control.sh google-search "weather today"
+bash ~/phone_control.sh maps-navigate "Times Square NYC"
+bash ~/phone_control.sh spotify-search "chill vibes"
+bash ~/phone_control.sh whatsapp-send 1234567890 "Hello!"
+bash ~/phone_control.sh telegram-open username
+bash ~/phone_control.sh open-url "https://github.com"
 ```
 
-Done! Send a message to your Telegram bot 🎉
-
----
-
-## 🧠 How It Works
-
+### Media
+```bash
+bash ~/phone_control.sh volume-up
+bash ~/phone_control.sh volume-down
+bash ~/phone_control.sh media-play
+bash ~/phone_control.sh media-pause
+bash ~/phone_control.sh media-next
 ```
-You (Telegram) → OpenClaw Gateway → AI Model (Gemini) → Shell Commands → Your Phone
+
+### System
+```bash
+bash ~/phone_control.sh wifi on|off
+bash ~/phone_control.sh bluetooth on|off
+bash ~/phone_control.sh brightness 255
+bash ~/phone_control.sh dnd on|off
+bash ~/phone_control.sh rotation auto|off
 ```
 
-1. You send a message via Telegram
-2. OpenClaw receives it and sends to Gemini AI
-3. Gemini decides which command to run
-4. The command executes on your phone
-5. Result is sent back to Telegram
+### Info
+```bash
+bash ~/phone_control.sh battery
+bash ~/phone_control.sh storage
+bash ~/phone_control.sh memory
+bash ~/phone_control.sh ip-address
+```
 
-### Vision Agent (Advanced)
-For complex tasks like navigating app UIs, the **Vision Agent** (`phone_agent.sh`):
-- Takes a screenshot of your phone
-- Sends it to Gemini Vision API
-- AI decides where to tap/swipe/type
-- Repeats until task is complete
+### Screen
+```bash
+bash ~/phone_control.sh screenshot
+bash ~/phone_control.sh tap 540 1200
+bash ~/phone_control.sh swipe 540 1500 540 500
+bash ~/phone_control.sh home
+bash ~/phone_control.sh back
+```
 
----
+### Visual AI Agent
+```bash
+bash ~/phone_agent.sh "Open Settings and enable Dark Mode"
+bash ~/phone_agent.sh "Open Instagram and like the first post"
+```
 
-## 📋 Available Commands
+## Troubleshooting
 
-| Command | What it does |
-|---------|-------------|
-| `bash ~/phone_control.sh open-app <pkg>` | Open any app |
-| `bash ~/phone_control.sh youtube-search "<query>"` | Search YouTube directly |
-| `bash ~/phone_control.sh open-url "<url>"` | Open any URL |
-| `bash ~/phone_control.sh whatsapp-send <num> "<msg>"` | Send WhatsApp message |
-| `bash ~/phone_control.sh playstore-search "<app>"` | Search Play Store |
-| `bash ~/phone_control.sh wifi on/off` | Toggle WiFi |
-| `bash ~/phone_control.sh bluetooth on/off` | Toggle Bluetooth |
-| `bash ~/phone_control.sh brightness <0-255>` | Set brightness |
-| `bash ~/phone_control.sh battery` | Check battery level |
-| `bash ~/phone_control.sh call <number>` | Make a phone call |
-| `bash ~/phone_control.sh send-sms <num> "<msg>"` | Send SMS |
-| `bash ~/phone_control.sh screenshot` | Take screenshot |
-| `bash ~/phone_agent.sh "<task>"` | AI Vision agent |
+| Issue | Solution |
+|-------|----------|
+| "ADB not connected" | `adb connect localhost:PORT` (get PORT from Wireless Debugging) |
+| Apps don't open | Run `bash ~/phone_control.sh test-connection` |
+| Visual agent fails | Ensure Wireless Debugging is enabled |
+| Bot not responding | Restart with `bash ~/start_bot.sh` |
 
----
+## License
 
-## 💰 Cost
-
-Uses **Gemini 2.5 Flash Lite** — Google's cheapest AI model:
-
-| Usage | Monthly Cost |
-|---|---|
-| Light (10 tasks/day) | ~$0.24 |
-| Medium (50 tasks/day) | ~$1.20 |
-| Heavy (200 tasks/day) | ~$4.80 |
-
-**Free tier:** 1,500 requests/day at no cost!
-
----
-
-## 🔧 Troubleshooting
-
-| Issue | Fix |
-|---|---|
-| "Gateway service not supported" | Normal on Android — run `openclaw gateway --verbose` manually |
-| Magisk root toast notifications | Magisk → Settings → Superuser Notification → None |
-| Screen flipped | `adb shell settings put system user_rotation 0` |
-
----
-
-## 📄 License
-
-MIT License — use freely!
-
----
-
-## ⭐ Star this repo if it helped you!
-
-Made with ❤️ by [@orailnoor](https://github.com/orailnoor)
+MIT
